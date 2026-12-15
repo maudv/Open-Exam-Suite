@@ -39,6 +39,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to open .oef file '{FilePath}'.", filePath);
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
@@ -112,6 +113,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to read JSON exam file '{FilePath}'.", filePath);
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
@@ -128,6 +130,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to read JSON exam from stream.");
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
@@ -148,6 +151,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to read XML exam file '{FilePath}'.", filePath);
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
@@ -166,6 +170,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to deserialize XML exam.");
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
@@ -180,6 +185,7 @@ public sealed class Reader
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine(ex);
             _logger.LogError(ex, "Failed to deserialize JSON exam.");
             return new ExamReadResult(null, false, ExamIoError.UnsupportedOrCorrupt);
         }
