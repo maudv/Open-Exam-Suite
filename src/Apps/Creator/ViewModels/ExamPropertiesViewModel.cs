@@ -20,6 +20,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
         _passMark = props.Passmark;
         _timeLimit = props.TimeLimit;
         _hideAnswers = props.HideAnswers;
+        _wrongAnswerPenalty = props.WrongAnswerPenalty;
     }
 
     [ObservableProperty] private string _title;
@@ -28,6 +29,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
     [ObservableProperty] private double _passMark;
     [ObservableProperty] private int _timeLimit;
     [ObservableProperty] private bool _hideAnswers;
+    [ObservableProperty] private double _wrongAnswerPenalty;
 
     public int ScaledPassMark => (int)PassMark * 10;
 
@@ -37,6 +39,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
     partial void OnPassMarkChanged(double value) => Commit();
     partial void OnTimeLimitChanged(int value) => Commit();
     partial void OnHideAnswersChanged(bool value) => Commit();
+    partial void OnWrongAnswerPenaltyChanged(double value) => Commit();
 
     private void Commit()
     {
@@ -51,6 +54,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
             Passmark = PassMark,
             TimeLimit = TimeLimit,
             HideAnswers = HideAnswers,
+            WrongAnswerPenalty = Math.Max(0, WrongAnswerPenalty),
             Version = _shell.Document.Exam.Properties.Version
         });
     }
@@ -63,7 +67,8 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
             || Instructions != props.Instructions
             || Math.Abs(PassMark - props.Passmark) > 0.001
             || TimeLimit != props.TimeLimit
-            || HideAnswers != props.HideAnswers)
+            || HideAnswers != props.HideAnswers
+            || Math.Abs(WrongAnswerPenalty - props.WrongAnswerPenalty) > 0.00001)
         {
             _isSyncing = true;
             try
@@ -74,6 +79,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
                 PassMark = props.Passmark;
                 TimeLimit = props.TimeLimit;
                 HideAnswers = props.HideAnswers;
+                WrongAnswerPenalty = props.WrongAnswerPenalty;
             }
             finally
             {

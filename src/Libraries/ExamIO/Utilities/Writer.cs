@@ -96,6 +96,12 @@ public sealed class Writer
                 content.DrawBlankLine();
                 content.DrawLabelAndValue("Exam Code: ", exam.Properties.Code);
                 content.DrawLabelAndValue("Passmark: ", $"{exam.Properties.Passmark} / 1000");
+                if (exam.Properties.WrongAnswerPenalty > 0)
+                {
+                    content.DrawLabelAndValue(
+                        "Wrong answer penalty: ",
+                        exam.Properties.WrongAnswerPenalty.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " points");
+                }
                 content.DrawLabelAndValue("Time Limit: ", $"{exam.Properties.TimeLimit} (min)");
                 content.DrawLabelAndValue("Instructions: ", exam.Properties.Instructions);
                 content.DrawBlankLine();
@@ -192,7 +198,7 @@ public sealed class Writer
                 content.DrawHeading(labels.Sections);
                 foreach (var section in report.Sections)
                 {
-                    var percent = section.Total == 0 ? 0 : section.Correct * 100d / section.Total;
+                    var percent = section.Percent;
                     content.DrawParagraph(
                         string.Format(
                             System.Globalization.CultureInfo.CurrentCulture,

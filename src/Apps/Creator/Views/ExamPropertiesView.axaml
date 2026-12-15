@@ -26,6 +26,11 @@
       <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding ScaledPassMark, StringFormat='{}Scaled: {0} / 1000'}" Classes="caption"/>
     </Grid>
 
+    <TextBlock Text="{loc:Loc Editor_WrongAnswerPenalty}" Classes="label"/>
+    <NumericUpDown Value="{Binding WrongAnswerPenalty}" Minimum="0" Maximum="1" Increment="0.01" FormatString="F2"
+                   HorizontalAlignment="Left" Width="160"/>
+    <TextBlock Text="{loc:Loc Editor_WrongAnswerPenaltyHint}" Classes="caption" TextWrapping="Wrap"/>
+
     <CheckBox IsChecked="{Binding HideAnswers}">
       <TextBlock Text="{loc:Loc Editor_HideAnswers}" TextWrapping="Wrap"/>
     </CheckBox>

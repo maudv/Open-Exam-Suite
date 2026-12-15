@@ -18,7 +18,7 @@ public sealed class SectionRowViewModel
         Title = result.SectionTitle;
         Correct = result.Correct;
         Total = result.Total;
-        Percent = result.Total == 0 ? 0 : result.Correct * 100d / result.Total;
+        Percent = result.Percent;
         IsWeakest = isWeakest;
     }
 
@@ -62,7 +62,14 @@ public sealed partial class ResultsViewModel : ViewModelBase
         ExamTitle = results.Exam.Properties.Title;
         ExamCode = results.Exam.Properties.Code;
         CompletedText = results.CompletedAt.ToLocalTime().ToString("f", CultureInfo.CurrentCulture);
-        CorrectText = Strings.Format("Results_CorrectOf", results.CorrectAnswers, results.TotalQuestions);
+        CorrectText = results.Exam.Properties.WrongAnswerPenalty > 0
+            ? Strings.Format(
+                "Results_CorrectOfPoints",
+                results.CorrectAnswers,
+                results.TotalQuestions,
+                results.WrongAnswers,
+                results.Points.ToString("0.##", CultureInfo.CurrentCulture))
+            : Strings.Format("Results_CorrectOf", results.CorrectAnswers, results.TotalQuestions);
 
         var allowed = results.Settings.Mode == ExamMode.Exam
             ? (results.Settings.TimerOverrideMinutes > 0 ? results.Settings.TimerOverrideMinutes : results.Exam.Properties.TimeLimit)
@@ -83,11 +90,11 @@ public sealed partial class ResultsViewModel : ViewModelBase
 
         var weakest = results.SectionBreakdown
             .Where(s => s.Total > 0)
-            .OrderBy(s => (double)s.Correct / s.Total)
+            .OrderBy(s => s.Percent)
             .FirstOrDefault();
         var flagWeakest = results.SectionBreakdown.Count(s => s.Total > 0) > 1
                           && weakest != null
-                          && weakest.Correct < weakest.Total;
+                          && weakest.Percent < 100;
         foreach (var section in results.SectionBreakdown)
             Sections.Add(new SectionRowViewModel(section, flagWeakest && ReferenceEquals(section, weakest)));
 

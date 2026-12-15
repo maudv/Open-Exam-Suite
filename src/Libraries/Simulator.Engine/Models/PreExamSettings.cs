@@ -120,7 +120,8 @@ public sealed record ExamSummary(
     int TimeLimitMinutes,
     double PassMarkPercent,
     bool HideAnswers,
-    IReadOnlyDictionary<string, int> SectionQuestionCounts)
+    IReadOnlyDictionary<string, int> SectionQuestionCounts,
+    double WrongAnswerPenalty = 0)
 {
     public int GetSectionQuestionCount(string sectionTitle) =>
         SectionQuestionCounts.TryGetValue(sectionTitle, out var count) ? count : 0;

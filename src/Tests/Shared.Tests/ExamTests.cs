@@ -33,7 +33,8 @@ public class ExamTests : IDisposable
                 Instructions = "Goodluck! Make good use of your time.",
                 Passmark = 650,
                 TimeLimit = 5,
-                HideAnswers = true
+                HideAnswers = true,
+                WrongAnswerPenalty = 0.33
             },
             Sections =
             [
@@ -232,6 +233,7 @@ public class ExamTests : IDisposable
         actual.Properties.Passmark.Must().Be(expected.Properties.Passmark);
         actual.Properties.TimeLimit.Must().Be(expected.Properties.TimeLimit);
         actual.Properties.Instructions.Must().Be(expected.Properties.Instructions);
+        actual.Properties.WrongAnswerPenalty.Must().Be(expected.Properties.WrongAnswerPenalty);
         if (expected.Properties.HideAnswers)
             actual.Properties.HideAnswers.Must().BeTrue();
         else

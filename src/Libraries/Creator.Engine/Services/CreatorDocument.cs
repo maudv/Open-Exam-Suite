@@ -479,7 +479,8 @@ public sealed class CreatorDocument
             && Equals(_exam.Properties.Instructions, properties.Instructions)
             && _exam.Properties.Passmark == properties.Passmark
             && _exam.Properties.TimeLimit == properties.TimeLimit
-            && _exam.Properties.HideAnswers == properties.HideAnswers)
+            && _exam.Properties.HideAnswers == properties.HideAnswers
+            && _exam.Properties.WrongAnswerPenalty == properties.WrongAnswerPenalty)
         {
             return;
         }
@@ -1013,7 +1014,8 @@ public sealed class CreatorDocument
                 Passmark = exam.Properties.Passmark,
                 TimeLimit = exam.Properties.TimeLimit,
                 Instructions = exam.Properties.Instructions,
-                HideAnswers = exam.Properties.HideAnswers
+                HideAnswers = exam.Properties.HideAnswers,
+                WrongAnswerPenalty = exam.Properties.WrongAnswerPenalty
             },
             Sections = exam.Sections.Select(CloneSectionExact).ToList()
         };

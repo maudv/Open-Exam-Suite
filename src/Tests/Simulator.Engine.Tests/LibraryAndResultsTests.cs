@@ -188,4 +188,77 @@ public class LibraryAndResultsTests : IClassFixture<SimulatorSessionTestFixture>
 
         Encoding.ASCII.GetString(bytes, 0, 4).Must().Be("%PDF");
     }
+
+    /// <summary>
+    /// Takes the six-question test exam (questions 1-3 are answered 'A', 4-6 'B'). A null entry leaves
+    /// that question unanswered.
+    /// </summary>
+    private async Task<ResultsState> TakeExamAsync(double wrongAnswerPenalty, params char?[] answers)
+    {
+        var exam = SimulatorSessionTestFixture.CreateExam();
+        exam.Properties.WrongAnswerPenalty = wrongAnswerPenalty;
+        var session = _fixture.CreateSession();
+        var examPath = _fixture.SaveExam(exam);
+
+        await session.LoadExamAsync(examPath);
+        await session.UpdatePreExamSettingsAsync(SimulatorSessionTestFixture.ExamSettings());
+        await session.StartAttemptAsync();
+        for (var i = 0; i < answers.Length; i++)
+        {
+            if (answers[i] is not { } letter)
+                continue;
+
+            await session.NavigateToQuestionAsync(i);
+            await session.AnswerQuestionAsync(AnswerSelection.Answered(letter));
+        }
+
+        return await session.SubmitAsync();
+    }
+
+    [Fact]
+    public async Task Submit_WithWrongAnswerPenalty_DeductsPointsForWrongAnswers()
+    {
+        // 3 correct, 2 wrong (-0.33 each), 1 unanswered => 3 - 0.66 = 2.34 of 6.
+        var results = await TakeExamAsync(0.33, 'A', 'C', 'C', 'B', 'B', null);
+
+        results.CorrectAnswers.Must().Be(3);
+        results.WrongAnswers.Must().Be(2);
+        (Math.Abs(results.Points - 2.34) < 1e-9).Must().BeTrue();
+        results.ScaledScore.Must().Be(390);
+        (Math.Abs(results.PercentScore - 39d) < 1e-9).Must().BeTrue();
+        results.Passed.Must().BeFalse();
+    }
+
+    [Fact]
+    public async Task Submit_WithWrongAnswerPenalty_ClampsScoreAtZero()
+    {
+        // 1 correct, 5 wrong => 1 - 1.65 = -0.65, which must score 0 rather than go negative.
+        var results = await TakeExamAsync(0.33, 'A', 'C', 'C', 'C', 'C', 'C');
+
+        results.CorrectAnswers.Must().Be(1);
+        results.WrongAnswers.Must().Be(5);
+        results.Points.Must().Be(0d);
+        results.ScaledScore.Must().Be(0);
+        results.PercentScore.Must().Be(0d);
+        results.Passed.Must().BeFalse();
+    }
+
+    [Fact]
+    public async Task Submit_UnansweredQuestions_AreNotPenalised()
+    {
+        var results = await TakeExamAsync(0.33, 'A', 'A', 'A', null, null, null);
+
+        results.WrongAnswers.Must().Be(0);
+        results.ScaledScore.Must().Be(500);
+    }
+
+    [Fact]
+    public async Task Submit_WithoutPenalty_ScoresLikeBefore()
+    {
+        var results = await TakeExamAsync(0, 'A', 'C', 'C', 'B', 'B', null);
+
+        results.CorrectAnswers.Must().Be(3);
+        results.ScaledScore.Must().Be(500);
+        results.PercentScore.Must().Be(50d);
+    }
 }

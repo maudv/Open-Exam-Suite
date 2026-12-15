@@ -23,6 +23,35 @@ public class CreatorDocumentTests
     }
 
     [Fact]
+    public void UpdateExamProperties_WrongAnswerPenaltyOnly_IsAppliedAndUndoable()
+    {
+        var doc = CreateDocument();
+        doc.NewDocument();
+        var current = doc.Exam.Properties;
+
+        doc.UpdateExamProperties(new Properties
+        {
+            Title = current.Title,
+            Code = current.Code,
+            Version = current.Version,
+            Passmark = current.Passmark,
+            TimeLimit = current.TimeLimit,
+            Instructions = current.Instructions,
+            HideAnswers = current.HideAnswers,
+            WrongAnswerPenalty = 0.33
+        });
+
+        Assert.Equal(0.33, doc.Exam.Properties.WrongAnswerPenalty);
+        Assert.True(doc.IsDirty);
+
+        doc.Undo();
+        Assert.Equal(0, doc.Exam.Properties.WrongAnswerPenalty);
+
+        doc.Redo();
+        Assert.Equal(0.33, doc.Exam.Properties.WrongAnswerPenalty);
+    }
+
+    [Fact]
     public void AddSection_CreatesSection()
     {
         var doc = CreateDocument();

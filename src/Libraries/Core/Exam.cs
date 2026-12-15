@@ -126,6 +126,15 @@ public class Properties
 
     [ProtoMember(7)]
     public bool HideAnswers { get; set; }
+
+    /// <summary>
+    /// Points deducted for each wrong (answered but incorrect) question, as a positive number
+    /// (0.33 means -0.33 per wrong answer). A correct answer is worth +1 and an unanswered question
+    /// 0. The default of 0 means no negative marking, so files written before this field existed
+    /// are graded exactly as they always were.
+    /// </summary>
+    [ProtoMember(8)]
+    public double WrongAnswerPenalty { get; set; }
 }
 
 [Serializable]

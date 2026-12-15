@@ -210,6 +210,13 @@ public sealed partial class PreExamViewModel : ViewModelBase
                 Strings.Plural("Common_Minutes", Math.Max(0, effectiveMinutes)),
                 ResultsFormat.Percent(PassMarkPercent))
             : Strings.Format("PreExam_SummaryPractice", questions);
+
+        if (_exam.WrongAnswerPenalty > 0)
+        {
+            SummaryText += " " + Strings.Format(
+                "PreExam_WrongPenalty",
+                _exam.WrongAnswerPenalty.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture));
+        }
     }
 
     private string ExplainDisabled(bool sessionDisabled, bool needsTimeLimit)

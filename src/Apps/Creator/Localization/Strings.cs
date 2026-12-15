@@ -74,6 +74,8 @@ public static class Strings
         ["Editor_PassMark"] = "Pass mark (%)",
         ["Editor_TimeLimit"] = "Time limit (min)",
         ["Editor_HideAnswers"] = "Hide answers in Practice and PDF export",
+        ["Editor_WrongAnswerPenalty"] = "Wrong answer penalty (points)",
+        ["Editor_WrongAnswerPenaltyHint"] = "Correct answers score +1 and unanswered questions 0. Enter 0.33 to deduct 0.33 for each wrong answer, or 0 for no negative marking. The total score never drops below 0.",
         ["Editor_SectionName"] = "Section name",
         ["Editor_QuestionText"] = "QUESTION TEXT",
         ["Editor_Options"] = "OPTIONS",

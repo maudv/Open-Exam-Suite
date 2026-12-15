@@ -21,6 +21,7 @@ public class ExamFormatFixtureTests
         exam!.Properties.Title.Must().Be("FixtureExam");
         exam.Properties.Code.Must().Be("FX");
         exam.Properties.HideAnswers.Must().BeFalse();
+        exam.Properties.WrongAnswerPenalty.Must().Be(0d); // files written before negative marking existed
         exam.Sections.Count.Must().Be(1);
         exam.Sections[0].Title.Must().Be("SectionOne");
         exam.Sections[0].Questions.Count.Must().Be(1);

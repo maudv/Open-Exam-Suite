@@ -300,7 +300,7 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
                     exam.Properties.TimeLimit,
                     ToPercent(exam.Properties.Passmark),
                     lastAttempt?.TakenAt,
-                    lastAttempt != null ? lastAttempt.Correct * 100 / lastAttempt.Total : null,
+                    lastAttempt != null ? lastAttempt.Score / 10 : null,
                     lastAttempt != null ? lastAttempt.Passed : null,
                     false,
                     false));
@@ -333,7 +333,7 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
                     c.Code,
                     a.TakenAt,
                     TimeSpan.FromSeconds(a.TimeUsedSeconds),
-                    a.Correct * 100 / a.Total,
+                    a.Score / 10,
                     a.Score,
                     a.Passed)))
             .OrderByDescending(a => a.Date)
@@ -398,7 +398,8 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
             exam.Properties.TimeLimit,
             ToPercent(exam.Properties.Passmark),
             exam.Properties.HideAnswers,
-            sectionCounts);
+            sectionCounts,
+            exam.Properties.WrongAnswerPenalty);
     }
 
     private (bool disabled, string? reason) ValidatePreExamSettings(PreExamSettings settings, ExamSummary exam)
@@ -885,8 +886,15 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
         var gradingDetails = BuildGradingDetails(_attemptState);
         var userAnswers = gradingDetails.Select(d => d.GradingAnswer).ToArray();
 
-        var grading = _scorer.Grade(userAnswers, _attemptState.Questions.ToList(), _attemptState.Sections.ToList());
-        var normalizedScore = _scorer.ComputeNormalizedScore(grading.NumberOfCorrectAnswers, _attemptState.Questions.Count);
+        var grading = _scorer.Grade(
+            userAnswers,
+            _attemptState.Questions.ToList(),
+            _attemptState.Sections.ToList(),
+            _currentExam.Properties.WrongAnswerPenalty);
+
+        // Negative marking can push the raw total below zero; the score never goes below zero.
+        var points = Math.Max(0d, grading.Points);
+        var normalizedScore = _scorer.ComputeNormalizedScore(points, _attemptState.Questions.Count);
         var passed = _scorer.IsPassed(normalizedScore, _currentExam.Properties.Passmark);
 
         var elapsed = _timeProvider.GetUtcNow() - _attemptStartTime - _accumulatedPausedTime;
@@ -903,19 +911,21 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
             elapsed,
             _attemptState.Questions.Count,
             grading.NumberOfCorrectAnswers,
-            (double)grading.NumberOfCorrectAnswers / _attemptState.Questions.Count * 100,
+            points / _attemptState.Questions.Count * 100,
             normalizedScore,
             ToPercent(_currentExam.Properties.Passmark),
             passed,
             grading.ResultSpread,
-            lastAttempt != null ? lastAttempt.Correct * 100 / lastAttempt.Total : null,
+            lastAttempt != null ? lastAttempt.Score / 10 : null,
             lastAttempt?.Score,
             lastAttempt?.TakenAt,
             false,
             _attemptState.Questions,
             _attemptState.Sections,
             _attemptState.Answers,
-            gradingDetails);
+            gradingDetails,
+            grading.NumberOfWrongAnswers,
+            points);
 
         // Save attempt.
         var attempt = new ExamAttempt
