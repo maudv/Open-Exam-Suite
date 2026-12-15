@@ -73,6 +73,21 @@ public class LibraryAndResultsTests : IClassFixture<SimulatorSessionTestFixture>
     }
 
     [Fact]
+    public async Task ExamProperties_ReportWrongAnswerPenaltyAndPassMark()
+    {
+        var exam = SimulatorSessionTestFixture.CreateExam();
+        exam.Properties.WrongAnswerPenalty = 0.33;
+        var session = _fixture.CreateSession();
+        var examPath = _fixture.SaveExam(exam);
+
+        var properties = await session.GetExamPropertiesAsync(examPath);
+
+        properties.Must().NotBeNull();
+        properties!.WrongAnswerPenalty.Must().Be(0.33);
+        properties.PassMarkPercent.Must().BeApproximately(70, 0.001);
+    }
+
+    [Fact]
     public async Task Initialize_AfterSeeding_DoesNotReAddRemovedSamples()
     {
         var session = _fixture.CreateSession();

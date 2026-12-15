@@ -25,7 +25,7 @@ public partial class PropertiesDialog : Window
 
         TitleText.Text = string.IsNullOrWhiteSpace(properties.Title) ? Strings.Get("Library_Untitled") : properties.Title;
         var culture = CultureInfo.CurrentCulture;
-        Rows.ItemsSource = new[]
+        var rows = new List<PropertyRow>
         {
             new PropertyRow(Strings.Get("Properties_Code"), properties.Code),
             new PropertyRow(Strings.Get("Properties_File"), properties.FilePath),
@@ -38,10 +38,18 @@ public partial class PropertiesDialog : Window
                 properties.TimeLimitMinutes > 0
                     ? Strings.Plural("Common_Minutes", properties.TimeLimitMinutes)
                     : Strings.Get("Common_Untimed")),
-            new PropertyRow(Strings.Get("Properties_PassMark"), string.Format(culture, "{0:0.#}%", properties.PassMarkPercent)),
-            new PropertyRow(Strings.Get("Properties_HideAnswers"),
-                Strings.Get(properties.HideAnswers ? "Common_Yes" : "Common_No"))
+            new PropertyRow(Strings.Get("Properties_PassMark"), string.Format(culture, "{0:0.#}%", properties.PassMarkPercent))
         };
+        if (properties.WrongAnswerPenalty > 0)
+        {
+            rows.Add(new PropertyRow(
+                Strings.Get("Properties_WrongPenalty"),
+                Strings.Format("Properties_WrongPenaltyValue", properties.WrongAnswerPenalty.ToString("0.##", culture))));
+        }
+
+        rows.Add(new PropertyRow(Strings.Get("Properties_HideAnswers"),
+            Strings.Get(properties.HideAnswers ? "Common_Yes" : "Common_No")));
+        Rows.ItemsSource = rows;
         LegacyNotice.IsVisible = properties.IsLegacy;
 
         FolderButton.Click += (_, _) => showInFolder?.Invoke(properties.FilePath);

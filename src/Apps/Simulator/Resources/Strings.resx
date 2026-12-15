@@ -189,6 +189,8 @@
   <data name="Properties_LegacyNotice" xml:space="preserve"><value>This is an older file format. It will be upgraded the next time it is saved in Creator.</value></data>
   <data name="Properties_Modified" xml:space="preserve"><value>Modified</value></data>
   <data name="Properties_PassMark" xml:space="preserve"><value>Pass mark</value></data>
+  <data name="Properties_WrongPenalty" xml:space="preserve"><value>Wrong answer penalty</value></data>
+  <data name="Properties_WrongPenaltyValue" xml:space="preserve"><value>{0} points per wrong answer</value></data>
   <data name="Properties_Questions" xml:space="preserve"><value>Questions</value></data>
   <data name="Properties_Sections" xml:space="preserve"><value>Sections</value></data>
   <data name="Properties_Size" xml:space="preserve"><value>Size</value></data>

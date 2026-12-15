@@ -7,6 +7,12 @@ namespace OpenExamSuite.Creator.ViewModels;
 
 public sealed partial class ExamPropertiesViewModel : ViewModelBase
 {
+    /// <summary>
+    /// <see cref="Properties.Passmark"/> is stored on a 0-1000 scale (the Simulator, the PDF export and the
+    /// default of 700 all use it), while this editor shows and accepts a percentage.
+    /// </summary>
+    private const double StoredPerPercent = 10d;
+
     private readonly ShellServices _shell;
     private bool _isSyncing;
 
@@ -17,7 +23,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
         _title = props.Title;
         _code = props.Code;
         _instructions = props.Instructions;
-        _passMark = props.Passmark;
+        _passMark = props.Passmark / StoredPerPercent;
         _timeLimit = props.TimeLimit;
         _hideAnswers = props.HideAnswers;
         _wrongAnswerPenalty = props.WrongAnswerPenalty;
@@ -26,12 +32,14 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
     [ObservableProperty] private string _title;
     [ObservableProperty] private string _code;
     [ObservableProperty] private string _instructions;
-    [ObservableProperty] private double _passMark;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScaledPassMark))]
+    private double _passMark;
     [ObservableProperty] private int _timeLimit;
     [ObservableProperty] private bool _hideAnswers;
     [ObservableProperty] private double _wrongAnswerPenalty;
 
-    public int ScaledPassMark => (int)PassMark * 10;
+    public int ScaledPassMark => (int)Math.Round(PassMark * StoredPerPercent);
 
     partial void OnTitleChanged(string value) => Commit();
     partial void OnCodeChanged(string value) => Commit();
@@ -51,7 +59,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
             Title = Title,
             Code = Code,
             Instructions = Instructions,
-            Passmark = PassMark,
+            Passmark = Math.Round(PassMark * StoredPerPercent),
             TimeLimit = TimeLimit,
             HideAnswers = HideAnswers,
             WrongAnswerPenalty = Math.Max(0, WrongAnswerPenalty),
@@ -65,7 +73,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
         if (Title != props.Title
             || Code != props.Code
             || Instructions != props.Instructions
-            || Math.Abs(PassMark - props.Passmark) > 0.001
+            || Math.Abs(PassMark - props.Passmark / StoredPerPercent) > 0.001
             || TimeLimit != props.TimeLimit
             || HideAnswers != props.HideAnswers
             || Math.Abs(WrongAnswerPenalty - props.WrongAnswerPenalty) > 0.00001)
@@ -76,7 +84,7 @@ public sealed partial class ExamPropertiesViewModel : ViewModelBase
                 Title = props.Title;
                 Code = props.Code;
                 Instructions = props.Instructions;
-                PassMark = props.Passmark;
+                PassMark = props.Passmark / StoredPerPercent;
                 TimeLimit = props.TimeLimit;
                 HideAnswers = props.HideAnswers;
                 WrongAnswerPenalty = props.WrongAnswerPenalty;

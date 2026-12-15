@@ -33,4 +33,5 @@ public sealed record ExamFileProperties(
     int TimeLimitMinutes,
     double PassMarkPercent,
     bool HideAnswers,
-    bool IsLegacy);
+    bool IsLegacy,
+    double WrongAnswerPenalty = 0);

@@ -228,7 +228,8 @@ public sealed class SimulatorSession : ISimulatorSession, IDisposable
             exam.Properties.TimeLimit,
             ToPercent(exam.Properties.Passmark),
             exam.Properties.HideAnswers,
-            isLegacy));
+            isLegacy,
+            exam.Properties.WrongAnswerPenalty));
     }
 
     private static bool IsOefPath(string filePath) =>
