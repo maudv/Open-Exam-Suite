@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.1.0]
+### General improvements
+- Added optional negative marking. An exam can now set a wrong answer penalty, for example 0.33: a correct answer scores +1, an unanswered question scores 0, and each wrong answer loses the penalty. The total score never drops below 0. Exams without a penalty, including every existing file, are scored exactly as before.
+- Exams that use a penalty can be opened by older versions, but those versions do not apply it. Use this version or later to take them.
+
+### Creator Section
+- Added a "Wrong answer penalty (points)" setting to Exam Properties. It is saved with the exam, works with Undo and Redo, and is listed in the PDF export.
+- Fixed the pass mark field. It now shows and accepts a percentage, so 70 means 70%, instead of writing that number into the stored 0 to 1000 value. An exam with a 700 pass mark no longer appears as 100, and the "Scaled" caption updates as you type. Exams saved from the Creator before this fix may have a pass mark that reads as a few percent in the Simulator, so set the pass mark again once.
+
+### Simulator Section
+- Exams with a wrong answer penalty now state the rule on the pre-exam sheet and in Properties. Results show the correct answers, the wrong answers and the points scored, and the score, section breakdown, weakest section and PDF report all use the penalised points.
+- The previous attempt and library scores now come from the saved score, so they agree with the results screen.
+
 ## [v5.0.0-preview.2]
 ### General improvements
 - Removed the legacy WinForms Creator and `Shared.WinForms`. Creator and Simulator are now Avalonia-only on Windows, macOS, and Linux.

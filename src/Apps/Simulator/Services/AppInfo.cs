@@ -8,7 +8,7 @@ namespace OpenExamSuite.Simulator.Services;
 
 public static class AppInfo
 {
-    public const string RepositoryUrl = "https://github.com/bolorundurowb/Open-Exam-Suite";
+    public const string RepositoryUrl = "https://github.com/maudv/Open-Exam-Suite";
     public const string IssuesUrl = RepositoryUrl + "/issues";
     public const string WikiUrl = RepositoryUrl + "/wiki";
     public const string ChangelogVersionKey = "Simulator.LastChangelogVersion";
